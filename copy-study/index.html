@@ -1,0 +1,829 @@
+<!doctype html><html><head><meta charset=utf8>
+<meta name="robots" content="noindex">
+<style id="dk-css">
+.dk-pill{position:fixed;z-index:2147483000;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;border-radius:999px;background:rgba(36,32,64,.92);color:#fff;font:600 12px/1.25 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;box-shadow:0 8px 24px rgba(20,16,50,.28);-webkit-font-smoothing:antialiased;max-width:calc(100vw - 28px)}
+.dk-pill.br{right:14px;bottom:14px}
+.dk-pill.tr{right:14px;top:14px}
+.dk-pill.travel{right:14px;bottom:14px}
+@media (max-width:760px){.dk-pill.travel{right:10px;bottom:76px}}
+.dk-pill .dk-dot{width:7px;height:7px;border-radius:50%;background:#A99BF5;flex:none}
+.dk-pill .dk-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:4px}
+.dk-pill button{appearance:none;-webkit-appearance:none;border:0;margin:0;cursor:pointer;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font:inherit;white-space:nowrap}
+.dk-pill button:hover{background:rgba(255,255,255,.26)}
+.dk-pill button.dk-x{background:transparent;padding:5px 7px;opacity:.75}
+.dk-scrim{position:fixed;inset:0;z-index:2147483001;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(24,20,48,.42)}
+.dk-card{width:100%;max-width:440px;box-sizing:border-box;background:#fff;color:#2B2A33;border-radius:18px;padding:22px 22px 18px;box-shadow:0 28px 70px rgba(20,16,50,.3);font:400 15px/1.65 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;text-align:left;word-break:keep-all}
+.dk-card .dk-k{margin:0 0 6px;font-size:12px;font-weight:700;color:#6B5BE6}
+.dk-card .dk-h{margin:0 0 10px;font-size:18px;font-weight:700;line-height:1.4;color:#1F1D2B}
+.dk-card .dk-b p{margin:0 0 8px}
+.dk-card .dk-n{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#F3F1FB;font-size:13px;line-height:1.55;color:#4A4760}
+.dk-card textarea{display:block;width:100%;min-height:96px;box-sizing:border-box;margin:6px 0 0;padding:10px 12px;border:1px solid #DCD8EC;border-radius:10px;font:inherit;color:inherit;resize:vertical}
+.dk-row{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.dk-row button{appearance:none;-webkit-appearance:none;border:0;cursor:pointer;padding:10px 16px;border-radius:10px;font:600 14px/1 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.dk-row .dk-ok{background:#6B5BE6;color:#fff}
+.dk-row .dk-cancel{background:#EFEDF6;color:#3B3850}
+.dk-cmt{margin-top:10px;padding:8px 10px;border-radius:8px;background:#F3F1FB;color:#4A4760;font:400 13px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+.dk-cmt b{color:#6B5BE6;font-weight:700;margin-right:6px}
+</style>
+<script id="dk-kit">
+(function(){
+  function el(tag, cls, html){ var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
+  function esc(s){ var d=document.createElement('div'); d.textContent=s==null?'':String(s); return d.innerHTML; }
+  window.__demoKit = {
+    esc: esc,
+    modal: function(o){
+      return new Promise(function(res){
+        var scrim=el('div','dk-scrim'), card=el('div','dk-card'); scrim.appendChild(card);
+        card.setAttribute('role','dialog'); card.setAttribute('aria-modal','true');
+        var h='';
+        if(o.kicker) h+='<p class="dk-k">'+esc(o.kicker)+'</p>';
+        if(o.title) h+='<p class="dk-h">'+esc(o.title)+'</p>';
+        if(o.body) h+='<div class="dk-b">'+o.body+'</div>';
+        if(o.input) h+='<textarea placeholder="'+esc(o.input)+'"></textarea>';
+        if(o.note) h+='<p class="dk-n">'+esc(o.note)+'</p>';
+        h+='<div class="dk-row">'+(o.cancel?'<button type="button" class="dk-cancel">'+esc(o.cancel)+'</button>':'')+'<button type="button" class="dk-ok">'+esc(o.ok||'확인')+'</button></div>';
+        card.innerHTML=h;
+        function close(v){ scrim.remove(); document.removeEventListener('keydown',key,true); res(v); }
+        function key(e){ if(e.key==='Escape'){ e.stopPropagation(); close(null); } }
+        document.addEventListener('keydown',key,true);
+        scrim.addEventListener('click',function(e){ if(e.target===scrim) close(null); });
+        card.querySelector('.dk-ok').onclick=function(){ var ta=card.querySelector('textarea'); close(ta?ta.value:true); };
+        var c=card.querySelector('.dk-cancel'); if(c) c.onclick=function(){ close(null); };
+        document.body.appendChild(scrim);
+        var ta=card.querySelector('textarea'); (ta||card.querySelector('.dk-ok')).focus();
+      });
+    },
+    pill: function(o){
+      function mount(){
+        try{ if(sessionStorage.getItem('dk-hide:'+o.id)) return; }catch(e){}
+        var p=el('div','dk-pill '+(o.pos||'br')); p.setAttribute('role','note');
+        p.innerHTML='<span class="dk-dot"></span><span class="dk-t">'+esc(o.text)+'</span>';
+        (o.buttons||[]).forEach(function(b){ var bt=el('button',null,esc(b.label)); bt.type='button'; bt.onclick=b.onClick; p.appendChild(bt); });
+        var x=el('button','dk-x','✕'); x.type='button'; x.title='이 표시 숨기기 (탭을 닫으면 다시 보여요)'; x.setAttribute('aria-label','데모 표시 숨기기');
+        x.onclick=function(){ try{ sessionStorage.setItem('dk-hide:'+o.id,'1'); }catch(e){} p.remove(); };
+        p.appendChild(x); document.body.appendChild(p);
+      }
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mount); else mount();
+    }
+  };
+})();
+</script>
+
+<script>
+(function(){
+  /* 데모 사본: 원래 페이지의 window.claude(db·comments)를 이 브라우저 안에서만 도는 가짜로 바꿔 끼운다.
+     기록은 localStorage에만 저장되고, 클로드나 원래 페이지로는 아무것도 보내지 않는다. */
+  var KEY='demo:copy-study:v1', CKEY='demo:copy-study:comments:v1';
+  var SEED={"critique": {"r1-t1-a": {"card": "r1-t1-a", "cat": "beauty", "copy": "크림에 섞는 순간, 보습도 광채도 한 번에", "reason": "한 문장으로 읽혀서 좋다", "revision": "", "round": 1, "updatedAt": "2026-11-20T07:04:36.865Z", "verdict": "good"}, "r1-t1-b": {"card": "r1-t1-b", "cat": "beauty", "copy": "아침에 크림 발랐는데 왜 벌써 당기지", "reason": "뭔가 작위적인 거 같네..", "revision": "", "round": 1, "updatedAt": "2026-11-20T07:04:57.534Z", "verdict": "bad"}, "r1-t1-c": {"card": "r1-t1-c", "cat": "beauty", "copy": "히터 켜고 한 시간, 볼이 먼저 알아요", "reason": "볼이라는 게 좀 추상적인 거 같아", "revision": "히터 켜고 한 시간, 피부가 먼저 알아요", "round": 1, "updatedAt": "2026-11-20T07:06:21.584Z", "verdict": "bad"}, "r1-t2-a": {"card": "r1-t2-a", "cat": "beauty", "copy": "크림 하나로 부족했던 보습, 오일 젤리로 채우세요", "reason": "약간 주절주절 설명하는 느낌", "revision": "뭘 발라도 건조한 피부, 오일젤리만 더하세요!", "round": 1, "updatedAt": "2026-11-20T07:07:06.509Z", "verdict": "bad"}, "r1-t2-b": {"card": "r1-t2-b", "cat": "beauty", "copy": "크림에 섞어 쓰는 오일", "reason": "크림에 섞어쓰는 오일? 뭐 어쩌라고..? 라고 생각하게 돼. 뭐가 좋냐가 빠진 거 같아", "revision": "크림에 톡, 올 겨울 보습 끝!", "round": 1, "updatedAt": "2026-11-20T07:10:03.700Z", "verdict": "bad"}, "r1-t2-c": {"card": "r1-t2-c", "cat": "beauty", "copy": "쓰던 크림, 버리지 마세요", "reason": "간결해서 좋아", "revision": "", "round": 1, "updatedAt": "2026-11-20T07:07:24.117Z", "verdict": "good"}, "r2-beauty-01": {"card": "r2-beauty-01", "cat": "beauty", "copy": "쓰던 크림에 한 방울, 촉촉함이 오래가요", "reason": "", "revision": "", "round": 2, "updatedAt": "2026-11-20T09:26:13.887Z", "verdict": ""}, "r3-general-01": {"card": "r3-general-01", "cat": "general", "copy": "담아 둔 그대로, 결제만 하면 끝!", "reason": "결제라는 말이 카피에 들어가는 게 너무 직접적이라서 거부감이 들 것 같아. 결제 관련 안내나 뭔가 혜택을 안내하는게 아니라 대놓고 사라고 하는거잖아.", "revision": "", "round": 3, "updatedAt": "2026-11-20T12:02:49.368Z", "verdict": "bad"}, "r3-general-02": {"card": "r3-general-02", "cat": "general", "copy": "오늘 결제하면 내일 받아요!", "reason": "", "revision": "", "round": 3, "updatedAt": "2026-12-01T08:07:30.264Z", "verdict": "good"}}, "good": {}, "avoid": {}, "avoidCheck": {"H1": {"ex": "\"보습은 깊게, 광채는 은은하게\"", "id": "H1", "updatedAt": "2026-11-20T06:14:22.276Z", "verdict": "no"}, "H10": {"ex": "\"지금 바로 경험해 보세요\", \"~로 채우세요\"", "id": "H10", "updatedAt": "2026-11-20T06:15:49.462Z", "verdict": "no"}, "H11": {"ex": "\"단순한 오일을 넘어\", \"새로운 차원의 보습\"", "id": "H11", "updatedAt": "2026-11-20T06:15:55.936Z", "verdict": "no"}, "H2": {"ex": "\"크림을 바꾸지 말고, 섞으세요\"", "id": "H2", "updatedAt": "2026-11-20T06:14:45.423Z", "verdict": "no"}, "H3": {"ex": "\"새로운 기준\", \"루틴의 완성\", \"~의 시작\"", "id": "H3", "updatedAt": "2026-11-20T06:14:48.160Z", "verdict": "no"}, "H4": {"ex": "\"보습·광채·발림성을 한 번에\"", "id": "H4", "updatedAt": "2026-11-20T06:14:52.810Z", "verdict": "yes"}, "H5": {"ex": "\"촉촉하고 은은한 윤기\"", "id": "H5", "updatedAt": "2026-11-20T06:15:09.879Z", "verdict": "no"}, "H6": {"ex": "\"~하다면?\", \"~충분할까요?\"", "id": "H6", "updatedAt": "2026-11-20T06:14:59.678Z", "verdict": "no"}, "H7": {"ex": "\"오일 젤리가 채워줘요\"", "id": "H7", "updatedAt": "2026-11-20T06:23:10.293Z", "verdict": "maybe"}, "H8": {"ex": "\"크림에 섞는 순간, 광채가 시작돼요\"", "id": "H8", "updatedAt": "2026-11-20T06:15:24.387Z", "verdict": "no"}, "H9": {"ex": "\"피부 본연의 힘\", \"나만의 광채\"", "id": "H9", "updatedAt": "2026-11-20T06:15:34.388Z", "verdict": "no"}}, "refHidden": {}};
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+  var state=null; try{ state=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){}
+  if(!state) state=clone(SEED);
+  function persist(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
+  var L={};
+  function snap(c,ord){
+    var m=state[c]||{};
+    var docs=Object.keys(m).map(function(id){ return {id:id,exists:true,data:function(){ return clone(m[id]); }}; });
+    if(ord) docs.sort(function(a,b){ var x=String((m[a.id]||{})[ord]||''), y=String((m[b.id]||{})[ord]||''); return x<y?-1:x>y?1:0; });
+    return {docs:docs,size:docs.length,empty:!docs.length};
+  }
+  function emit(c){ (L[c]||[]).forEach(function(l){ try{ l.cb(snap(c,l.ord)); }catch(e){ console.error(e); } }); }
+  function write(c,fn){ state[c]=state[c]||{}; fn(state[c]); persist(); setTimeout(function(){ emit(c); },0); return Promise.resolve(); }
+  function col(c,ord){ return {
+    doc:function(id){ return {
+      set:function(d){ return write(c,function(m){ m[id]=clone(d); }); },
+      update:function(d){ return write(c,function(m){ m[id]=Object.assign({},m[id]||{},clone(d)); }); },
+      delete:function(){ return write(c,function(m){ delete m[id]; }); },
+      get:function(){ var d=(state[c]||{})[id]; return Promise.resolve({id:id,exists:!!d,data:function(){ return d?clone(d):undefined; }}); }
+    }; },
+    add:function(d){ var id='demo-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); return write(c,function(m){ m[id]=clone(d); }).then(function(){ return {id:id}; }); },
+    orderBy:function(f){ return col(c,f); },
+    onSnapshot:function(cb){ var l={ord:ord,cb:cb}; (L[c]=L[c]||[]).push(l); setTimeout(function(){ cb(snap(c,ord)); },0); return function(){ var a=L[c]||[], i=a.indexOf(l); if(i>=0) a.splice(i,1); }; }
+  }; }
+  var db={collection:function(n){ return col(n); }};
+
+  var NOTE='데모 사본이라 아무 데도 보내지 않았어요. 원래 페이지와 만든 사람의 계정에는 영향이 없어요.';
+  var MSG={
+    '[반영하기]':{h:'반영하기를 누르면', b:'<p>이 버튼은 카피 스터디를 지켜보는 클로드를 깨워요.</p><p>클로드는 좋다·별로, 고쳐 쓴 문장, 코멘트를 읽고 학습 노트의 규칙을 고친 다음, 그 규칙으로 쓴 다음 단계 카피를 같은 페이지에 다시 올려요.</p>'},
+    '[좋은 문장 찾기]':{h:'좋은 문장 찾기를 누르면', b:'<p>클로드가 고른 업계의 실제 카피를 출처와 함께 찾아 ‘제가 찾은 레퍼런스’ 칸에 넣어요.</p><p>지운 레퍼런스와 같은 결은 다시 찾지 않아요.</p>'},
+    '[새 라운드]':{h:'새 카피 받기를 누르면', b:'<p>클로드가 지금까지의 판정을 학습 노트에 먼저 반영한 뒤, 그 규칙으로 새 연습 카피 6개를 써서 이 페이지에 올려요.</p>'}
+  };
+  function loadC(){ try{ return JSON.parse(localStorage.getItem(CKEY)||'{}'); }catch(e){ return {}; } }
+  function saveC(m){ try{ localStorage.setItem(CKEY,JSON.stringify(m)); }catch(e){} }
+  function renderC(){
+    var m=loadC();
+    [].slice.call(document.querySelectorAll('.dk-cmt')).forEach(function(n){ n.remove(); });
+    Object.keys(m).forEach(function(id){
+      var card=document.getElementById(id); if(!card) return;
+      (m[id]||[]).forEach(function(c){ var d=document.createElement('div'); d.className='dk-cmt'; d.innerHTML='<b>코멘트</b>'+__demoKit.esc(c.t); card.appendChild(d); });
+    });
+  }
+  var comments={
+    canSendToClaude:function(){ return Promise.resolve('available'); },
+    anchorFor:function(){ return Promise.resolve({demo:true}); },
+    sendToClaude:function(o){
+      var t=(o&&o.text)||'', k=Object.keys(MSG).filter(function(p){ return t.indexOf(p)===0; })[0], m=MSG[k||'[반영하기]'];
+      return __demoKit.modal({kicker:'데모 사본 · 실제 페이지에서는', title:m.h, body:m.b, note:NOTE}).then(function(){});
+    },
+    openComposer:function(o){
+      var card=o&&o.element, id=card&&card.id;
+      return __demoKit.modal({kicker:'데모 사본', title:'이 카드에 코멘트 남기기', input:'예: 리듬은 좋은데 단어가 너무 흔해요', note:'실제 페이지에서는 이 코멘트가 카드에 붙고, 반영하기를 누르면 클로드가 함께 읽어요. 데모 사본에서는 이 브라우저에만 남아요.', ok:'남기기', cancel:'취소'})
+        .then(function(v){ if(!v||!String(v).trim()||!id) return; var m=loadC(); (m[id]=m[id]||[]).push({t:String(v).trim(),at:new Date().toISOString()}); saveC(m); renderC(); });
+    }
+  };
+  window.claude={ use:function(n){ return Promise.resolve(n==='db'?db:n==='comments'?comments:null); } };
+
+  function reset(){
+    __demoKit.modal({kicker:'데모 사본', title:'처음 상태로 되돌릴까요?', body:'<p>이 브라우저에서 누른 좋다·별로, 고쳐 쓴 문장, 피할 표현 판정, 넣은 카피, 코멘트를 지우고 받았을 때 상태로 돌아가요.</p>', ok:'되돌리기', cancel:'취소'})
+      .then(function(v){ if(!v) return; try{ localStorage.removeItem(KEY); localStorage.removeItem(CKEY); localStorage.removeItem('cs-cat'); }catch(e){} location.reload(); });
+  }
+  document.addEventListener('DOMContentLoaded',function(){
+    renderC();
+    __demoKit.pill({id:'cs',pos:'br',text:'데모 사본 · 누른 내용은 이 브라우저에만 남아요',buttons:[{label:'처음 상태로',onClick:reset}]});
+  });
+})();
+
+</script>
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>[데모] 카피 스터디</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@500;700;800&family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Jost:wght@400;500&display=swap">
+<style>
+/* Layout: 크림 종이 위 편집 잡지. 섹션마다 찢어진 색 띠(하늘·연두·보라·회갈) → 아래로 헤어라인 목록. 레퍼런스: 웹진 비유·레코드숍 목록·카드뉴스. */
+:root{
+  --paper:#ECEAE6; --sheet:#ECEAE6; --ink:#141414; --muted:#5B5650; --line:#141414; --hair:rgba(20,20,20,.22);
+  --pen:#E8331F; --ok:#141414;
+  --panel:#FAF9F7; --x:#4A4744; --b1:#6FCDEB; --b2:#8EDA6C; --b3:#A996DC; --b4:#A29B95;
+  --f-head:"Black Han Sans","Gothic A1",sans-serif;
+  --f-copy:"Gothic A1","Apple SD Gothic Neo",sans-serif;
+  --f-body:"IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;
+  --f-label:"Jost","IBM Plex Sans KR",sans-serif;
+  --f-serif:"Gowun Batang",serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#161513; --sheet:#161513; --ink:#F1EADD; --muted:#A8A196; --line:#F1EADD; --hair:rgba(241,234,221,.22);
+  --pen:#FF5A45; --ok:#F1EADD; --panel:#22201D; --x:#B5AEA4; --b1:#2D6F86; --b2:#3F7A2E; --b3:#5A4C8C; --b4:#55504B; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#161513; --sheet:#161513; --ink:#F1EADD; --muted:#A8A196; --line:#F1EADD; --hair:rgba(241,234,221,.22);
+  --pen:#FF5A45; --ok:#F1EADD; --panel:#22201D; --x:#B5AEA4; --b1:#2D6F86; --b2:#3F7A2E; --b3:#5A4C8C; --b4:#55504B; color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.wrap{max-width:960px;margin:0 auto}
+h1,h2,h3{margin:0;text-wrap:balance}
+a{color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+
+/* 고정 띠 — 레코드숍 상단처럼 얇고 대문자 */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-bottom:1px solid var(--line);
+  margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px));padding-block:10px}
+.bar-in{max-width:960px;margin:0 auto;display:flex;gap:8px 18px;align-items:center;flex-wrap:wrap}
+.bar h1{font-family:var(--f-label);font-weight:500;font-size:14px;letter-spacing:.14em}
+.round{font-family:var(--f-label);font-size:12px;letter-spacing:.12em;color:var(--muted)}
+.nav{display:flex;gap:14px;flex-wrap:wrap}
+.nav a{font-family:var(--f-label);font-size:13px;letter-spacing:.08em;text-decoration:none}
+.nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.spacer{flex:1}
+.reflect{background:var(--ink);color:var(--paper);border:0;border-radius:0;padding:9px 18px;font-weight:600;font-size:14px;letter-spacing:.04em}
+.reflect{display:inline-flex;align-items:center;gap:8px}
+.cl-ico{width:17px;height:17px;flex:none}
+.reflect:disabled{opacity:.5;cursor:default}
+.status{width:100%;font-size:13px;color:var(--muted)}
+.status:empty{display:none}
+.fallback{width:100%;border:1px solid var(--line);padding:10px 12px;font-size:13.5px;display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center}
+.fallback code{font-family:var(--f-body);font-weight:600;border-bottom:1px solid var(--line);padding:0 2px;user-select:all}
+.mini{background:transparent;border:1px solid var(--line);border-radius:0;padding:3px 10px;font-size:13px}
+
+/* 표지 */
+.intro{padding-block:56px 40px;display:grid;gap:28px;text-align:center;justify-items:center}
+.cover{font-family:var(--f-head);font-weight:400;font-size:clamp(40px,7.4vw,76px);line-height:1.08;letter-spacing:-.01em}
+.intro p{margin:0;max-width:64ch;color:var(--ink)}
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:0;list-style:none;width:100%;text-align:left;border-top:1px solid var(--line)}
+.pillars li{padding:16px 18px 4px;font-size:14px;border-left:1px solid var(--line)}
+.pillars li:first-child{border-left:0;padding-left:0}
+.pillars .n{font-family:var(--f-label);font-size:12px;letter-spacing:.12em;color:var(--muted);display:block}
+.pillars b{display:block;font-family:var(--f-copy);font-weight:800;font-size:17px;margin:2px 0 4px}
+.pillars span.do{display:block;color:var(--muted);font-size:13px;margin-top:6px}
+@media (max-width:620px){.pillars{grid-template-columns:1fr}.pillars li{border-left:0;padding-left:0;border-bottom:1px solid var(--hair)}}
+
+/* 섹션 = 찢어진 색 띠 */
+section{padding-block:0 8px;scroll-margin-top:60px}
+.band{--band:var(--b1);position:relative;background:var(--band);margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));
+  padding:44px max(16px,env(safe-area-inset-left,0px)) 38px;margin-top:64px;margin-bottom:34px}
+.band::before,.band::after{content:"";position:absolute;left:0;right:0;height:26px;background:var(--band);
+  -webkit-mask:var(--tear) center/100% 100% no-repeat;mask:var(--tear) center/100% 100% no-repeat}
+.band::before{top:-25px;--tear:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 26' preserveAspectRatio='none'%3E%3Cpath d='M0 14 L60 9 L120 16 L210 6 L300 12 L380 4 L470 13 L560 8 L650 15 L740 5 L830 11 L920 3 L1010 12 L1100 7 L1200 13 L1200 26 L0 26Z'/%3E%3C/svg%3E")}
+.band::after{bottom:-25px;--tear:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 26' preserveAspectRatio='none'%3E%3Cpath d='M0 0 L1200 0 L1200 14 L1120 20 L1030 11 L940 22 L850 14 L760 21 L670 10 L580 19 L490 12 L400 23 L310 13 L220 20 L130 9 L60 18 L0 12Z'/%3E%3C/svg%3E")}
+.band.b2{--band:var(--b2)} .band.b3{--band:var(--b3)} .band.b4{--band:var(--b4)}
+.band-in{max-width:960px;margin:0 auto;display:grid;gap:6px;text-align:center;justify-items:center}
+.band .kicker{font-family:var(--f-label);font-size:12.5px;letter-spacing:.16em;color:#141414}
+.band h2{font-family:var(--f-head);font-weight:400;font-size:clamp(32px,5.6vw,54px);line-height:1.12;color:#141414}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .band .kicker,:root:not([data-theme="light"]) .band h2{color:#F1EADD}}
+:root[data-theme="dark"] .band .kicker,:root[data-theme="dark"] .band h2{color:#F1EADD}
+.sec-lede.wide{max-width:none}
+.sec-lede{margin:0 auto 26px;font-size:14.5px;text-align:center;max-width:52ch}
+.label{font-family:var(--f-label);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
+
+/* 업계 탭 */
+.cats{display:flex;justify-content:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);position:sticky;top:calc(env(safe-area-inset-top,0px) + 49px);z-index:4;background:var(--paper)}
+.cats button{flex:1;max-width:220px;background:transparent;border:0;border-left:1px solid var(--line);border-radius:0;padding:12px 8px;font-family:var(--f-copy);font-weight:700;font-size:15px}
+.cats button:first-child{border-left:0}
+.cats button[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+.cats-note{text-align:center;font-size:12.5px;color:var(--muted);margin:10px 0 0}
+[data-cat].off{display:none!important}
+.empty-cat{border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);padding:22px 0;text-align:center;font-size:14px;color:var(--muted)}
+.row3 select{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 0;font-size:14.5px}
+.only{display:inline-block;font-family:var(--f-label);font-size:11px;letter-spacing:.12em;border:1px solid var(--line);padding:0 6px;margin-bottom:6px}
+.lib .ref.lib-first{border-left:0;padding-left:0}
+.lib .ref.pg-off,.lib .ref.gone{display:none}
+.sub{margin-top:34px}
+.sub + .sub{margin-top:56px}
+.subhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:18px}
+.subhead #findRefs{margin-left:auto;align-self:center}
+.subhead h3{font-family:var(--f-copy);font-weight:800;font-size:20px}
+.roundbar.left{justify-content:flex-start;margin:0 0 22px}
+.empty-sub{border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);padding:22px 0;text-align:center;font-size:14px;color:var(--muted)}
+.empty-sub[hidden]{display:none}
+.ref{position:relative}
+.ref .go-link{display:inline-block;margin:12px 16px 0 0;font-size:12.5px;font-weight:700;text-decoration:none;border-bottom:1.5px solid currentColor;padding-bottom:1px}
+.ref .go-link:hover{color:var(--ref)}
+.ref .del{margin-top:10px;background:transparent;border:0;padding:0;font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.ref .del:hover{color:var(--ink)}
+.ref .del{position:absolute;right:20px;bottom:24px;margin:0}
+.ref.ours{padding-bottom:52px}
+@media (max-width:520px){.ref .del{right:0}}
+.ref .del.arm{color:var(--pen);font-weight:700}
+.ref .orig{font-size:13px;color:var(--muted);margin-top:-4px;margin-bottom:10px}
+.ref .orig s{text-decoration-color:var(--x)}
+.lib{row-gap:26px}
+
+/* ① 좋은 카피 — 레코드숍 칸 */
+.lib{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:760px){.lib{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.lib{grid-template-columns:1fr}}
+.ref{padding:4px 20px 22px;border-left:1px solid var(--line);min-width:0}
+
+
+@media (max-width:520px){.lib .ref{border-left:0;padding-left:0;border-bottom:1px solid var(--hair);padding-top:16px}}
+.ref .where{font-family:var(--f-label);font-size:11.5px;letter-spacing:.14em;color:var(--muted)}
+.ref q{display:block;font-family:var(--f-serif);font-weight:700;font-size:19px;line-height:1.5;margin:6px 0 12px;quotes:"“" "”";word-break:keep-all}
+.ref .who{font-size:12.5px;border-top:1px solid var(--line);padding-top:8px;font-weight:600}
+.ref .why{font-size:13px;color:var(--muted);border-top:1px solid var(--hair);padding-top:6px;margin-top:6px}
+.ref.mine .where{color:var(--pen)}
+
+/* 넣기 폼 — 웹진 구독 폼처럼 밑줄 입력 */
+.add{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin-top:22px;display:grid;gap:12px}
+.add summary{cursor:pointer;font-family:var(--f-label);font-weight:500;font-size:13px;letter-spacing:.12em;list-style:none}
+.add summary::-webkit-details-marker{display:none}
+.add summary::before{content:"＋ "}
+.add[open] summary::before{content:"－ "}
+.add .row{display:grid;gap:12px 24px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:620px){.add .row{grid-template-columns:1fr}}
+.add input,.add textarea,.fix textarea,.fix input{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 0;font-size:14.5px}
+.add input::placeholder,.add textarea::placeholder,.fix textarea::placeholder,.fix input::placeholder{color:var(--muted)}
+.add textarea{min-height:56px;resize:vertical}
+.add{transition:background .15s}
+.add[open]{background:var(--panel);border:1.5px solid var(--ink);padding:16px 20px 20px;box-shadow:6px 6px 0 var(--b1)}
+.add[open] summary{padding-bottom:10px;border-bottom:1px solid var(--hair)}
+.add[open] > *:not(summary){margin-top:14px}
+.add[open] .row{gap:14px 20px}
+.add[open] input,.add[open] textarea,.add[open] select{background:var(--paper);border:1px solid var(--hair);border-bottom:1.5px solid var(--ink);padding:9px 12px}
+.add[open] input:focus,.add[open] textarea:focus,.add[open] select:focus{outline:2px solid var(--b1);outline-offset:0}
+.go{background:var(--ink);color:var(--paper);border:0;border-radius:0;padding:9px 18px;font-size:14px;font-weight:600;justify-self:start}
+.go:disabled{opacity:.5;cursor:default}
+.note{font-size:12.5px;color:var(--muted)}
+.note:empty{display:none}
+
+/* ② 실전 첨삭 */
+.track{display:grid;gap:14px;padding-bottom:30px}
+.track + .track{border-top:1px solid var(--line);padding-top:30px}
+.track h3{font-family:var(--f-copy);font-weight:800;font-size:20px}
+.track .where{font-family:var(--f-label);font-size:12px;letter-spacing:.1em;color:var(--muted);margin-top:2px}
+.tries{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tries.flat{row-gap:34px}
+.tries.flat .try.row-first{border-left:0;padding-left:0}
+.tries.flat .try.pg-off{display:none}
+.try .test{display:none}
+.try .sub{display:none}
+@media (max-width:760px){.tries{grid-template-columns:1fr}}
+.try{padding:4px 20px 10px;border-left:1px solid var(--line);display:grid;grid-template-rows:auto 1fr auto;min-width:0}
+.try:first-child{border-left:0;padding-left:0}
+@media (max-width:760px){.try{border-left:0;padding-left:0;padding-bottom:22px}.try + .try{border-top:1px solid var(--hair);padding-top:18px}}
+.try .tag{font-family:var(--f-label);font-size:12px;letter-spacing:.14em;color:var(--muted)}
+.try .copy{font-family:var(--f-copy);font-weight:800;font-size:21px;line-height:1.38;letter-spacing:-.015em;margin-top:4px;word-break:keep-all}
+.try .sub{font-weight:500;font-size:14.5px;color:var(--muted);margin-top:4px}
+.try .test{font-family:var(--f-label);font-size:11.5px;letter-spacing:.1em;color:var(--muted);margin:10px 0 4px}
+.fix{display:grid;margin-top:8px;border-top:1px solid var(--line)}
+.verdict{display:grid}
+.vbtn{display:flex;align-items:center;gap:10px;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 0;font-family:var(--f-label);font-size:12.5px;letter-spacing:.12em;text-align:left}
+.vbtn::before{content:"";width:13px;height:13px;flex:none}
+.vbtn.good::before{border-radius:50%;border:2px solid var(--b3)}
+.vbtn.bad::before{background:var(--x);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 13'%3E%3Cpath d='M1.5 1.5l10 10M11.5 1.5l-10 10' stroke='black' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 13'%3E%3Cpath d='M1.5 1.5l10 10M11.5 1.5l-10 10' stroke='black' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") center/contain no-repeat}
+.vbtn.cm::before{border:1.5px solid var(--ink);border-radius:50% 50% 50% 0}
+.vbtn[aria-pressed="true"].good{font-weight:700}
+.vbtn[aria-pressed="true"].good::before{background:var(--b3)}
+.vbtn[aria-pressed="true"].bad{color:var(--x);font-weight:700}
+.vbtn[aria-pressed="true"].bad::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 13'%3E%3Cpath d='M1.5 1.5l10 10M11.5 1.5l-10 10' stroke='black' stroke-width='2.8' fill='none'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 13'%3E%3Cpath d='M1.5 1.5l10 10M11.5 1.5l-10 10' stroke='black' stroke-width='2.8' fill='none'/%3E%3C/svg%3E")}
+.vbtn:hover{text-decoration:underline;text-underline-offset:3px}
+.fix textarea{min-height:44px;resize:vertical;margin-top:4px}
+.fix textarea,.fix input{font-family:var(--f-body);font-weight:400;font-size:13px;letter-spacing:.02em}
+.fix .saved{font-size:12px;color:var(--muted);padding-top:4px}
+.try[data-v="good"] .copy{text-decoration:underline;text-decoration-color:var(--b3);text-decoration-thickness:2px;text-underline-offset:6px}
+.try[data-v="bad"] .copy{text-decoration:line-through;text-decoration-color:var(--x);text-decoration-thickness:2px}
+
+.roundbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:center;margin:0 0 28px}
+.round-now{font-family:var(--f-label);font-size:12.5px;letter-spacing:.1em;color:var(--muted);text-align:center;border-top:1px solid var(--line);padding-top:14px;margin-bottom:18px}
+.old{margin-top:26px;border-top:1px solid var(--line);padding-top:12px}
+.old summary{cursor:pointer;font-family:var(--f-copy);font-weight:700;font-size:15px;padding:6px 0 14px;list-style:none}
+.old summary::-webkit-details-marker{display:none}
+.old summary::before{content:"＋ "}
+.old[open] summary::before{content:"－ "}
+
+/* ③ 피할 표현 — 목록 행 */
+.avoid{border-top:1px solid var(--line)}
+.av{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:2px 14px;padding:13px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.av .id{font-family:var(--f-label);font-size:12px;letter-spacing:.12em;color:var(--muted)}
+.av > span:nth-child(2){font-weight:600}
+.av .ex{grid-column:2;font-family:var(--f-serif);font-size:15px;color:var(--muted)}
+.av .why{grid-column:2;font-size:13px;color:var(--muted)}
+.avact{grid-column:2;display:flex;gap:18px;margin-top:6px}
+.avact button{background:transparent;border:0;padding:2px 0;font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.avact button::before{content:"";width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor}
+.avact button:hover{color:var(--ink)}
+.avact button:hover::before{background:var(--b1);border-color:var(--ink)}
+.avact button.yes[aria-pressed="true"]{color:var(--pen);font-weight:700}
+.avact button.yes[aria-pressed="true"]::before{background:var(--pen)}
+.avact button.no[aria-pressed="true"]{color:var(--ink);font-weight:700}
+.avact button.no[aria-pressed="true"]::before{background:var(--ink)}
+.avact .saved{font-size:12px;color:var(--muted)}
+.avact button.maybe[aria-pressed="true"]{color:var(--muted);font-weight:700}
+.avact button.maybe[aria-pressed="true"]::before{background:var(--muted)}
+#avoidList .av.gone{display:none}
+#avoidList.show-gone .av.gone{display:grid;opacity:.45}
+#avoidList .av[data-v="yes"] > span:nth-child(2)::after{content:"  확정";font-size:11.5px;letter-spacing:.1em;color:var(--pen);font-weight:700}
+#avoidList .av[data-v="maybe"] > span:nth-child(2)::after{content:"  애매";font-size:11.5px;letter-spacing:.1em;color:var(--muted);font-weight:700}
+.gone-toggle{display:block;margin:14px auto 0;background:transparent;border:0;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.gone-toggle[hidden]{display:none}
+.chip{font-family:var(--f-label);font-size:11.5px;letter-spacing:.12em;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.chip.wait{color:var(--muted)}
+.chip.ok{color:var(--pen);font-weight:700}
+#avoidList .chip{display:none}
+#avoidList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}
+@media (max-width:700px){#avoidList{grid-template-columns:1fr}}
+#avoidList .av.pg-off{display:none}
+.pager{display:flex;justify-content:center;gap:8px;margin-top:22px;padding-top:18px;border-top:1px dashed var(--line)}
+.pager:empty{display:none}
+.pager button{min-width:38px;height:38px;background:transparent;border:1.5px solid var(--ink);border-radius:0;font-family:var(--f-label);font-size:14px}
+.pager button[aria-current="page"]{background:var(--ink);color:var(--paper)}
+.pager button:hover:not([aria-current="page"]){background:var(--b1)}
+.pager button:disabled{opacity:.3;cursor:default}
+#avoidList .av{grid-template-columns:52px minmax(0,1fr)}
+.chip.no{color:var(--ink);font-weight:700}
+.chip.mine{color:var(--pen)}
+
+/* 고정 제약 — 카드뉴스처럼 가운데 */
+.legal{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.legal > div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 18px;padding:18px 0;font-size:14px}
+.legal > div b{grid-row:span 3;font-family:var(--f-copy);font-weight:800;font-size:17px}
+.legal .ln.ex{font-family:var(--f-serif);color:var(--muted)}
+.legal .ln.law{font-size:12.5px;color:var(--muted)}
+.legal-note{font-size:12.5px;color:var(--muted);text-align:center;margin:18px auto 0;line-height:2}
+@media (max-width:620px){.legal > div{grid-template-columns:1fr}.legal > div b{grid-row:auto}}
+.risk{font-family:var(--f-body);font-size:inherit;font-weight:700;margin-right:4px}
+.risk.high{color:var(--pen)}
+.risk.check{color:#B7791F}
+.try .riskline{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.5}
+.fixed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+@media (max-width:620px){.fixed{grid-template-columns:1fr}}
+.fixed div{padding:18px 20px;font-size:14px;text-align:center}
+.fixed div + div{border-left:1px solid var(--line)}
+@media (max-width:620px){.fixed div + div{border-left:0;border-top:1px solid var(--hair)}}
+.fixed b{display:block;font-family:var(--f-copy);font-weight:800;font-size:16px;margin-bottom:6px}
+
+.archive{border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);padding:18px 0;font-size:14px;color:var(--muted);text-align:center}
+.foot{font-size:12.5px;color:var(--muted);padding-top:36px;text-align:center}
+.motto{font-family:var(--f-serif);font-weight:700;font-size:clamp(20px,3vw,26px);text-align:center;margin:56px 0 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="bar">
+  <div class="bar-in">
+    <h1>카피 스터디</h1>
+    <nav class="nav" aria-label="섹션"><a href="#avoid">01 피할 표현</a><a href="#practice">02 실전 첨삭</a><a href="#library">03 좋은 카피</a></nav>
+    <span class="spacer"></span>
+    <span class="round">2026.11.20 20:28 업데이트</span>
+    <button class="reflect" id="reflect" type="button" aria-label="Claude에 반영하기"><svg class="cl-ico" viewBox="0 0 248 248" fill="none" aria-hidden="true"><path d="M52.4285 162.873L98.7844 136.879L99.5485 134.602L98.7844 133.334H96.4921L88.7237 132.862L62.2346 132.153L39.3113 131.207L17.0249 130.026L11.4214 128.844L6.2 121.873L6.7094 118.447L11.4214 115.257L18.171 115.847L33.0711 116.911L55.485 118.447L71.6586 119.392L95.728 121.873H99.5485L100.058 120.337L98.7844 119.392L97.7656 118.447L74.5877 102.732L49.4995 86.1905L36.3823 76.62L29.3779 71.7757L25.8121 67.2858L24.2839 57.3608L30.6515 50.2716L39.3113 50.8623L41.4763 51.4531L50.2636 58.1879L68.9842 72.7209L93.4357 90.6804L97.0015 93.6343L98.4374 92.6652L98.6571 91.9801L97.0015 89.2625L83.757 65.2772L69.621 40.8192L63.2534 30.6579L61.5978 24.632C60.9565 22.1032 60.579 20.0111 60.579 17.4246L67.8381 7.49965L71.9133 6.19995L81.7193 7.49965L85.7946 11.0443L91.9074 24.9865L101.714 46.8451L116.996 76.62L121.453 85.4816L123.873 93.6343L124.764 96.1155H126.292V94.6976L127.566 77.9197L129.858 57.3608L132.15 30.8942L132.915 23.4505L136.608 14.4708L143.994 9.62643L149.725 12.344L154.437 19.0788L153.8 23.4505L150.998 41.6463L145.522 70.1215L141.957 89.2625H143.994L146.414 86.7813L156.093 74.0206L172.266 53.698L179.398 45.6635L187.803 36.802L193.152 32.5484H203.34L210.726 43.6549L207.415 55.1159L196.972 68.3492L188.312 79.5739L175.896 96.2095L168.191 109.585L168.882 110.689L170.738 110.53L198.755 104.504L213.91 101.787L231.994 98.7149L240.144 102.496L241.036 106.395L237.852 114.311L218.495 119.037L195.826 123.645L162.07 131.592L161.696 131.893L162.137 132.547L177.36 133.925L183.855 134.279H199.774L229.447 136.524L237.215 141.605L241.8 147.867L241.036 152.711L229.065 158.737L213.019 154.956L175.45 145.977L162.587 142.787H160.805V143.85L171.502 154.366L191.242 172.089L215.82 195.011L217.094 200.682L213.91 205.172L210.599 204.699L188.949 188.394L180.544 181.069L161.696 165.118H160.422V166.772L164.752 173.152L187.803 207.771L188.949 218.405L187.294 221.832L181.308 223.959L174.813 222.777L161.187 203.754L147.305 182.486L136.098 163.345L134.745 164.2L128.075 235.42L125.019 239.082L117.887 241.8L111.902 237.31L108.718 229.984L111.902 215.452L115.722 196.547L118.779 181.541L121.58 162.873L123.291 156.636L123.14 156.219L121.773 156.449L107.699 175.752L86.304 204.699L69.3663 222.777L65.291 224.431L58.2867 220.768L58.9235 214.27L62.8713 208.48L86.304 178.705L100.44 160.155L109.551 149.507L109.462 147.967L108.959 147.924L46.6977 188.512L35.6182 189.93L30.7788 185.44L31.4156 178.115L33.7079 175.752L52.4285 162.873Z" fill="#D97757"/></svg>반영하기</button>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+    <div class="fallback" id="fallback" hidden>
+      <span>지금 이 페이지를 지켜보는 Claude 세션이 없어요. Claude Code에 이렇게 말해 주세요:</span>
+      <code id="phrase">카피 스터디 반영해줘</code>
+      <button class="mini" id="copyPhrase" type="button">복사</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="intro">
+    <h2 class="cover">AI 같지 않은<br>카피 쓰기</h2>
+    <p>좋은 카피를 찾아가는 기록 노트. 여기 쌓인 좋은 문장과 고쳐 쓴 문장은 <b>[반영하기]</b>를 누를 때마다 클로드 코드 학습 노트에 규칙으로 누적돼요.</p>
+    <ol class="pillars">
+      <li><span class="n">01 · 공통</span><b>피할 표현</b>학습 시 피해야 할 표현, AI스러운 표현들을 모아요.<span class="do">카피를 쓴 뒤 제가 이 목록으로 먼저 걸러요.</span></li>
+      <li><span class="n">02 · 업계별</span><b>실전 첨삭</b>[새 카피 받기]를 누르면 제가 쓴 카피가 올라와요.<span class="do">좋다/별로를 누르고, 고칠 부분은 직접 고쳐 써요.</span></li>
+      <li><span class="n">03 · 업계별</span><b>좋은 카피 모음</b>실제로 쓰인 카피를 왜 좋은지와 함께 모아요.<span class="do">윤아님이 본 카피도 바로 넣을 수 있어요.</span></li>
+    </ol>
+  </div>
+
+  <!-- 01 피할 표현 -->
+  <section id="avoid">
+    <div class="band b1"><div class="band-in"><span class="kicker">01 · 공통</span><h2>피할 표현</h2></div></div>
+    <p class="sec-lede wide">제가 카피를 쓰고 나서 스스로 걸러 낼 목록이에요.<br>줄마다 <b>피할래요</b> · <b>애매해요</b> · <b>괜찮아요</b> 중 하나를 눌러 주세요. 괜찮아요는 목록에서 바로 빠져요.<br>무조건 금지어가 아니라 쓰기 전에 한 번 더 보는 목록이에요.</p>
+    <div class="avoid" id="avoidList">
+      <div class="av gone" id="av-H1" data-v="no" data-comment-target><span class="id">01</span><span>대구·대칭 강박. 두 덩어리를 같은 모양으로 맞춘다</span><span class="chip no">괜찮음</span><span class="ex">"보습은 깊게, 광채는 은은하게"</span></div>
+      <div class="av gone" id="av-H2" data-v="no" data-comment-target><span class="id">02</span><span>"A가 아니라 B" 뒤집기를 반사적으로 쓴다</span><span class="chip no">괜찮음</span><span class="ex">"크림을 바꾸지 말고, 섞으세요"</span></div>
+      <div class="av gone" id="av-H3" data-v="no" data-comment-target><span class="id">03</span><span>추상명사로 끝나는 결론</span><span class="chip no">괜찮음</span><span class="ex">"새로운 기준", "루틴의 완성", "~의 시작"</span></div>
+      <div class="av" id="av-H4" data-v="yes" data-comment-target><span class="id">04</span><span>장점을 셋씩 묶는다</span><span class="chip ok">확인</span><span class="ex">"보습·광채·발림성을 한 번에"</span></div>
+      <div class="av gone" id="av-H5" data-v="no" data-comment-target><span class="id">05</span><span>감각 형용사를 겹친다</span><span class="chip no">괜찮음</span><span class="ex">"촉촉하고 은은한 윤기"</span></div>
+      <div class="av gone" id="av-H6" data-v="no" data-comment-target><span class="id">06</span><span>질문형 후킹을 공식처럼 쓴다</span><span class="chip no">괜찮음</span><span class="ex">"~하다면?", "~충분할까요?"</span></div>
+      <div class="av" id="av-H7" data-v="maybe" data-comment-target><span class="id">07</span><span>브랜드나 제품이 주어다</span><span class="chip wait">가설</span><span class="ex">"오일 젤리가 채워줘요"</span></div>
+      <div class="av gone" id="av-H8" data-v="no" data-comment-target><span class="id">08</span><span>쉼표 하나로 앞뒤를 끊는 리듬</span><span class="chip no">괜찮음</span><span class="ex">"크림에 섞는 순간, 광채가 시작돼요"</span></div>
+      <div class="av gone" id="av-H9" data-v="no" data-comment-target><span class="id">09</span><span>실제로 아무도 안 하는 말</span><span class="chip no">괜찮음</span><span class="ex">"피부 본연의 힘", "나만의 광채"</span></div>
+      <div class="av gone" id="av-H10" data-v="no" data-comment-target><span class="id">10</span><span>맥락 없는 행동 유도로 끝낸다</span><span class="chip no">괜찮음</span><span class="ex">"지금 바로 경험해 보세요", "~로 채우세요"</span></div>
+      <div class="av gone" id="av-H11" data-v="no" data-comment-target><span class="id">11</span><span>"단순한 ○○을 넘어" 같은 격상 구조</span><span class="chip no">괜찮음</span><span class="ex">"단순한 오일을 넘어", "새로운 차원의 보습"</span></div>
+    </div>
+    <nav class="pager" id="avoidPager" aria-label="피할 표현 쪽"></nav>
+    <button type="button" class="gone-toggle" id="goneToggle" hidden></button>
+    <div class="avoid" id="avoidMine" style="margin-top:10px" hidden></div>
+    <details class="add">
+      <summary>피할 표현 직접 넣기</summary>
+      <div class="row3"><select id="aCat" aria-label="업계"><option value="common">공통</option><option value="beauty">뷰티</option><option value="fashion">패션</option><option value="general">마케팅 범용</option></select></div><div class="row"><input id="aEx" placeholder="표현 그대로 (예: 특별한 경험을 선사합니다)" aria-label="표현"><input id="aWhy" placeholder="왜 별로인지 (비워도 돼요)" aria-label="이유"></div>
+      <button class="go" id="aAdd" type="button">넣기</button>
+      <div class="note" id="aNote"></div>
+  </section>
+
+  <div class="cats" role="tablist" aria-label="업계">
+    <button type="button" role="tab" data-cat="beauty" aria-selected="true">뷰티</button>
+    <button type="button" role="tab" data-cat="fashion" aria-selected="false">패션</button>
+    <button type="button" role="tab" data-cat="general" aria-selected="false">마케팅 범용</button>
+  </div>
+  <p class="cats-note">좋은 문장들을 업계별로 모아 놨어요. 위에서 고른 피할 표현들은 공통으로 반영되었어요.</p>
+
+  <!-- 02 실전 첨삭 -->
+  <section id="practice">
+    <div class="band b3"><div class="band-in"><span class="kicker">02 · 업계별</span><h2>실전 첨삭</h2></div></div>
+    <p class="sec-lede wide"><b>[새 카피 받기]</b>를 누르면 제가 고른 업계로 카피를 써서 올려요.<br>좋다/별로를 누르고, 고칠 부분이 있으면 직접 고쳐 써 주세요.</p>
+    <div class="roundbar">
+      <button class="go" id="newRound" type="button">새 카피 받기</button>
+      <span class="note" id="nrNote"></span>
+    </div>
+
+    <div class="empty-cat" data-cat="fashion">아직 패션 카피가 없어요. 위 <b>[새 카피 받기]</b>를 누르면 제가 써서 올려요.</div>
+    <div class="round-now" data-cat="beauty">라운드 02 · 2026.11.20 · 디마프 젤리셔스 오일 젤리</div>
+    <div class="tries flat" data-cat="beauty" id="triesBeauty">
+        <div class="try" id="r2-beauty-01" data-comment-target><span class="tag">01</span><div><div class="copy">쓰던 크림에 한 방울, 촉촉함이 오래가요</div><div class="riskline"><span class="risk check">근거 확인</span> "오래가요"는 지속력 주장이라 시험 근거가 있는지 확인 필요</div><div class="test"><span>사용법+결과 한 줄</span></div></div></div>
+        <div class="try" id="r2-beauty-02" data-comment-target><span class="tag">02</span><div><div class="copy">크림은 그대로, 촉촉함만 더하세요!</div><div class="test"><span>느낌표 맺음</span></div></div></div>
+        <div class="try" id="r2-beauty-03" data-comment-target><span class="tag">03</span><div><div class="copy">건조한 날엔 크림에 톡!</div><div class="test"><span>최소 길이</span></div></div></div>
+        <div class="try" id="r2-beauty-04" data-comment-target><span class="tag">04</span><div><div class="copy">바르던 크림이 한층 촉촉해져요</div><div class="test"><span>결과 하나, 평서</span></div></div></div>
+        <div class="try" id="r2-beauty-05" data-comment-target><span class="tag">05</span><div><div class="copy">겨울 크림, 새로 살 필요 없어요</div><div class="test"><span>'쓰던 크림' 결 잇기</span></div></div></div>
+        <div class="try" id="r2-beauty-06" data-comment-target><span class="tag">06</span><div><div class="copy">크림 위에 윤기 한 겹</div><div class="test"><span>광채 하나만</span></div></div></div>
+    </div>
+    <nav class="pager" id="triesPager" data-cat="beauty" aria-label="첨삭 카드 쪽"></nav>
+    <div class="round-now" data-cat="general">라운드 03 · 2026.11.20 · 장바구니에 담아 두고 나간 고객에게 보내는 앱 푸시</div>
+    <div class="tries flat" data-cat="general" id="triesGeneral">
+        <div class="try row-first" id="r3-general-01" data-comment-target><span class="tag">01</span><div><div class="copy">담아 둔 그대로, 결제만 하면 끝!</div><div class="test"><span>고쳐 쓴 문장 구조 옮기기</span></div></div></div>
+        <div class="try" id="r3-general-02" data-comment-target><span class="tag">02</span><div><div class="copy">오늘 결제하면 내일 받아요!</div><div class="riskline"><span class="risk check">근거 확인</span> 내일 도착은 실제 출고 마감·배송 지역 조건과 맞을 때만 쓸 수 있어요</div><div class="test"><span>시간 하나로 결과</span></div></div></div>
+        <div class="try" id="r3-general-03" data-comment-target><span class="tag">03</span><div><div class="copy">담아 둔 상품, 이제 2개 남았어요</div><div class="riskline"><span class="risk check">근거 확인</span> 남은 수량은 실제 재고일 때만 — 지어낸 품절 임박은 허위 표시예요</div><div class="test"><span>숫자로 급함</span></div></div></div>
+        <div class="try row-first" id="r3-general-04" data-comment-target><span class="tag">04</span><div><div class="copy">망설여지면 후기 3개만 보고 와요</div><div class="test"><span>행동 낮추기</span></div></div></div>
+        <div class="try" id="r3-general-05" data-comment-target><span class="tag">05</span><div><div class="copy">지금 안 사면 또 검색하게 돼요</div><div class="test"><span>다시 찾는 수고(손실)</span></div></div></div>
+        <div class="try" id="r3-general-06" data-comment-target><span class="tag">06</span><div><div class="copy">고민은 배송만 늦출 뿐!</div><div class="test"><span>쇼핑 유행어 그대로</span></div></div></div>
+    </div>
+      </details>
+  </section>
+
+  <!-- 03 좋은 카피 모음 -->
+  <section id="library">
+    <div class="band b2"><div class="band-in"><span class="kicker">03 · 업계별</span><h2>좋은 카피 모음</h2></div></div>
+    <p class="sec-lede wide">두 칸으로 나눠 모아요. 위는 윤아님이 좋다고 하거나 고쳐 쓴 문장, 아래는 제가 찾아온 레퍼런스예요.</p>
+
+    <div class="sub">
+      <div class="subhead"><h3>우리가 다듬은 문장</h3><span class="note">실전 첨삭에서 좋다를 누르거나 고쳐 쓴 문장, 직접 넣은 문장이 바로 여기 모여요.</span></div>
+      <div class="lib" id="libOurs"></div>
+      <div class="empty-sub" id="oursEmpty">아직 없어요. 실전 첨삭에서 좋다를 누르거나 고쳐 쓰면 여기에 모여요.</div>
+      <nav class="pager" id="oursPager" aria-label="다듬은 문장 쪽"></nav>
+    <details class="add">
+        <summary>좋은 카피 직접 넣기</summary>
+        <div class="row3"><select id="gCat" aria-label="업계"><option value="beauty">뷰티</option><option value="fashion">패션</option><option value="general">마케팅 범용</option></select></div><div class="row"><input id="gCopy" placeholder="카피 원문 그대로" aria-label="카피 원문"><input id="gWho" placeholder="어디서 봤는지 (브랜드 · 지면)" aria-label="출처"></div>
+        <textarea id="gWhy" placeholder="왜 좋은지 (한 줄이면 충분해요. 비워도 돼요)" aria-label="좋은 이유"></textarea>
+        <button class="go" id="gAdd" type="button">넣기</button>
+        <div class="note" id="gNote"></div>
+      </details>
+    </div>
+
+    <div class="sub">
+      <div class="subhead"><h3>레퍼런스</h3><span class="note">다른 브랜드가 실제로 쓴 문장이에요. 제 눈으로 고른 거라 후보로만 봐 주세요.</span><span class="note" id="frNote"></span><button class="go" id="findRefs" type="button">좋은 문장 찾기</button></div>
+      <div class="lib" id="libList">
+      <div class="ref" data-rid="ref-01" data-cat="beauty" data-comment-target><div class="where">상세페이지</div><q>화장이 무너지는 오후 2시</q><div class="who">모토몬트 · 한정 프로모션 상세</div><div class="why">시간 하나로 문제 상황을 찍었다. 형용사가 없다.</div><a class="go-link" href="https://imweb.me/blog?idx=367" target="_blank" rel="noopener">보러가기 →</a><button type="button" class="del" data-kind="ref" data-id="ref-01">삭제</button></div>
+      <div class="ref" data-rid="ref-02" data-cat="fashion" data-comment-target><div class="where">상세페이지</div><q>마지막 단추를 잠그는 순간 정갈한 멋이 흐릅니다</q><div class="who">날씨 온라인샵 · 상품 소개글</div><div class="why">입는 순간 하나를 그려서 상상하게 한다.</div><a class="go-link" href="https://imweb.me/blog?idx=367" target="_blank" rel="noopener">보러가기 →</a><button type="button" class="del" data-kind="ref" data-id="ref-02">삭제</button></div>
+      <div class="ref" data-rid="ref-03" data-cat="general" data-comment-target><div class="where">광고소재</div><q>빨아쓸 수 있다</q><div class="who">라익디스 · 검색·DA 광고</div><div class="why">리뷰와 A/B 테스트로 찾은 소구점을 꾸밈없이 그대로 썼다.</div><a class="go-link" href="https://imweb.me/blog?idx=367" target="_blank" rel="noopener">보러가기 →</a><button type="button" class="del" data-kind="ref" data-id="ref-03">삭제</button></div>
+      <div class="ref" data-rid="ref-04" data-cat="general" data-comment-target><div class="where">광고소재</div><q>1일 1메시지, 하루 105원</q><div class="who">원데이원메시지 · 광고</div><div class="why">고객의 걱정(가격)을 하루 단위로 쪼개 작게 만들었다.</div><a class="go-link" href="https://imweb.me/blog?idx=367" target="_blank" rel="noopener">보러가기 →</a><button type="button" class="del" data-kind="ref" data-id="ref-04">삭제</button></div>
+      <div class="ref" data-rid="ref-05" data-cat="beauty" data-comment-target><div class="where">카드뉴스</div><q>으..뭘 발라도 당긴다 당겨</q><div class="who">디마프 · 오일 젤리 상세(사내)</div><div class="why">고객 혼잣말을 고치지 않고 그대로 따왔다.</div><a class="go-link" href="https://www.demaf.kr/product/detail.html?product_no=10282&amp;cate_no=464&amp;display_group=1" target="_blank" rel="noopener">보러가기 →</a><button type="button" class="del" data-kind="ref" data-id="ref-05">삭제</button></div>
+      <div class="ref" data-rid="ref-06" data-cat="fashion" data-comment-target><div class="where">카드뉴스</div><q>밀리터리 무드를 풀어내기 위해서 더하기보다 뺄셈이 필요했습니다</q><div class="who">날씨 온라인샵 · 상품 소개글</div><div class="why">만든 사람이 내린 판단을 보여준다.</div><a class="go-link" href="https://imweb.me/blog?idx=367" target="_blank" rel="noopener">보러가기 →</a><button type="button" class="del" data-kind="ref" data-id="ref-06">삭제</button></div>
+      <div class="ref" data-rid="ref-07" data-cat="beauty" data-comment-target><div class="where">광고소재</div><q>환절기 火난 피부에게</q><div class="who">잇츠스킨 · 광고 문구(2018)</div><div class="why">계절 하나와 한자 말장난 하나로 문제를 짧게 짚었다.</div><a class="go-link" href="https://brunch.co.kr/@beautyinsight/32" target="_blank" rel="noopener">보러가기 →</a><button type="button" class="del" data-kind="ref" data-id="ref-07">삭제</button></div>
+      <div class="ref" data-rid="ref-08" data-cat="beauty" data-comment-target><div class="where">광고소재</div><q>피부에 수분이 쑤~욱</q><div class="who">한율 어린 쑥 수분 진정 크림 · 광고 문구(2018)</div><div class="why">성분 이름(쑥)을 들어가는 느낌의 소리로 바꿔 결과를 들려준다.</div><a class="go-link" href="https://brunch.co.kr/@beautyinsight/32" target="_blank" rel="noopener">보러가기 →</a><button type="button" class="del" data-kind="ref" data-id="ref-08">삭제</button></div>
+      <div class="ref" data-rid="ref-09" data-cat="beauty" data-comment-target><div class="where">광고소재</div><q>Beauty? Safety!</q><div class="who">아로마티카 · 광고 문구(2018)</div><div class="why">두 단어로 기준을 바꿔 버린다. 느낌표로 단정한다.</div><a class="go-link" href="https://brunch.co.kr/@beautyinsight/32" target="_blank" rel="noopener">보러가기 →</a><button type="button" class="del" data-kind="ref" data-id="ref-09">삭제</button></div>
+      <div class="ref" data-rid="ref-10" data-cat="general" data-comment-target><div class="where">앱 문구</div><q>거의 다 왔어요</q><div class="who">배달의민족 · 주문 후 배달 기다리는 화면</div><div class="why">기다리는 사람이 궁금한 것 하나만 말한다. 시간·숫자 없이도 안심이 된다.</div><a class="go-link" href="https://yozm.wishket.com/magazine/detail/1304/" target="_blank" rel="noopener">보러가기 →</a><button type="button" class="del" data-kind="ref" data-id="ref-10">삭제</button></div>
+      <div class="ref" data-rid="ref-11" data-cat="general" data-comment-target><div class="where">앱 문구</div><q>아쉬워요</q><div class="who">배달의민족 · 리뷰 화면 (좋아요의 반대 버튼)</div><div class="why">‘싫어요’ 대신 ‘아쉬워요’를 골랐다. 단어 하나로 평가의 온도를 정했다.</div><a class="go-link" href="https://yozm.wishket.com/magazine/detail/1304/" target="_blank" rel="noopener">보러가기 →</a><button type="button" class="del" data-kind="ref" data-id="ref-11">삭제</button></div>
+      <div class="ref" data-rid="ref-12" data-cat="general" data-comment-target><div class="where">앱 문구</div><q>세상은 넓고 맛집은 많다.</q><div class="who">배달의민족 · 메인 화면 ‘배달’ 탭 설명</div><div class="why">누구나 아는 말을 살짝 비틀어 설명 없이 뜻을 전한다.</div><a class="go-link" href="https://yozm.wishket.com/magazine/detail/1304/" target="_blank" rel="noopener">보러가기 →</a><button type="button" class="del" data-kind="ref" data-id="ref-12">삭제</button></div>
+      </div>
+      <nav class="pager" id="libPager" aria-label="레퍼런스 쪽"></nav>
+    </div>
+  </section>
+
+  <section id="fixed">
+    <div class="band b4"><div class="band-in"><span class="kicker">업계별 법 기준</span><h2>광고 표현 안전장치</h2></div></div>
+    <p class="sec-lede wide">제가 카피를 올릴 때 아래 기준으로 스스로 점검하고, 걸리면 실전 첨삭 카드에 표시해요.<br>법적으로 괜찮다는 확정이 아니라 위험 신호예요. 실제 심의는 사내 검토 절차를 따라요.</p>
+    <div class="legal">
+      <div data-cat="beauty"><b>뷰티</b><span class="ln">의약품으로 오인될 표현 · 인정받지 않은 기능성 효능 · 근거 없는 효과·안전성</span><span class="ln ex">“피부 재생” “여드름 치료” “100% 부작용 없음”</span><span class="ln law">화장품법 제13조 · 표시광고법 제3조</span></div>
+      <div data-cat="fashion"><b>패션</b><span class="ln">소재·원산지·인증 허위 · 근거 없는 성능·우월성</span><span class="ln ex">“100% 캐시미어”(실제와 다를 때) “완벽 방수” “국내 유일”</span><span class="ln law">표시광고법 제3조</span></div>
+      <div data-cat="general"><b>마케팅 범용</b><span class="ln">허위 할인 · 거짓 후기 · 부당 비교·비방 · 협찬 미표시</span><span class="ln ex">“오늘만 90% 할인” “업계 1위”(근거 없을 때)</span><span class="ln law">표시광고법 제3조 · 공정위 추천·보증 심사지침</span></div>
+    </div>
+    <p class="legal-note"><span class="risk high">위험</span> 그대로 쓰면 문제가 될 가능성이 큰 표현<br><span class="risk check">근거 확인</span> 사실이면 괜찮지만 근거가 있어야 하는 표현<br>표시가 없으면 걸린 게 없다는 뜻이에요.<br><br>⚠️ 규정은 개정돼요. 실제 기준은 국가법령정보센터 최신 조문과 식약처·공정위 가이드로 확인해 주세요.</p>
+  </section>
+</main>
+
+<script>
+(function(){
+  var ROUND=3;
+  var $=function(id){return document.getElementById(id)};
+  var status=$('status'), fb=$('fallback'), phrase=$('phrase'), btn=$('reflect');
+  var comments=null, db=null, sent=false;
+  function say(t){ status.textContent=t; }
+  function esc(s){ var d=document.createElement('div'); d.textContent=s==null?'':String(s); return d.innerHTML; }
+
+  /* ---------- ② 첨삭 컨트롤 ---------- */
+  var tries=[].slice.call(document.querySelectorAll('.try'));
+  tries.forEach(function(card){
+    var box=document.createElement('div'); box.className='fix';
+    box.innerHTML='<div class="verdict"><button type="button" class="vbtn good" aria-pressed="false">좋다</button>'+
+      '<button type="button" class="vbtn bad" aria-pressed="false">별로</button>'+
+      '<button type="button" class="vbtn cm">코멘트</button></div>'+
+      '<textarea placeholder="직접 고쳐 쓰기 (이렇게 썼으면 좋겠다)" aria-label="고쳐 쓰기"></textarea>'+
+      '<input placeholder="이유 한 줄 (비워도 돼요)" aria-label="이유">'+
+      '<span class="saved"></span>';
+    card.appendChild(box);
+    var good=box.querySelector('.good'), bad=box.querySelector('.bad'), ta=box.querySelector('textarea'),
+        why=box.querySelector('input'), saved=box.querySelector('.saved'), timer=null;
+    function setV(v){ card.dataset.v=v||''; good.setAttribute('aria-pressed',v==='good'); bad.setAttribute('aria-pressed',v==='bad'); }
+    card._apply=function(d){ setV(d.verdict); if(document.activeElement!==ta) ta.value=d.revision||''; if(document.activeElement!==why) why.value=d.reason||''; };
+    function save(){
+      if(!db){ saved.textContent='저장 기능이 이 화면에서 꺼져 있어요. 코멘트로 남겨 주세요.'; return; }
+      var pc=card.closest('[data-cat]'); var data={round:(+((card.id.match(/^r(\d+)-/)||[])[1])||ROUND),card:card.id,cat:pc?pc.dataset.cat:'beauty',copy:card.querySelector('.copy').textContent,
+        verdict:card.dataset.v||'',revision:ta.value.trim(),reason:why.value.trim(),updatedAt:new Date().toISOString()};
+      saved.textContent='저장 중…';
+      db.collection('critique').doc(card.id).set(data).then(function(){ saved.textContent='저장됨'; },
+        function(){ saved.textContent='저장하지 못했어요. 코멘트로 남겨 주세요.'; });
+    }
+    good.onclick=function(){ setV(card.dataset.v==='good'?'':'good'); save(); };
+    bad.onclick=function(){ setV(card.dataset.v==='bad'?'':'bad'); save(); };
+    function deb(){ clearTimeout(timer); saved.textContent='…'; timer=setTimeout(save,900); }
+    ta.oninput=deb; why.oninput=deb;
+    box.querySelector('.cm').onclick=function(){
+      if(!comments){ say('여기서는 코멘트 창을 열 수 없어요. 상단의 코멘트 모드로 카드를 눌러 주세요.'); return; }
+      comments.openComposer({element:card}).catch(function(){ say('코멘트 창을 열지 못했어요. 상단 코멘트 모드를 써 주세요.'); });
+    };
+  });
+
+  /* ---------- 피할 표현 판정 ---------- */
+  var CHIP={'':['wait','가설'],yes:['ok','확인'],no:['no','괜찮음']};
+  [].slice.call(document.querySelectorAll('#avoidList .av')).forEach(function(row){
+    var hid=row.id.replace('av-',''), chip=row.querySelector('.chip');
+    var box=document.createElement('div'); box.className='avact';
+    box.innerHTML='<button type="button" class="yes" aria-pressed="false">피할래요</button><button type="button" class="maybe" aria-pressed="false">애매해요</button><button type="button" class="no" aria-pressed="false">괜찮아요</button><span class="saved"></span>';
+    row.appendChild(box);
+    var yes=box.querySelector('.yes'), no=box.querySelector('.no'), maybe=box.querySelector('.maybe'), saved=box.querySelector('.saved');
+    function setV(v){ row.dataset.v=v||''; yes.setAttribute('aria-pressed',v==='yes'); no.setAttribute('aria-pressed',v==='no'); maybe.setAttribute('aria-pressed',v==='maybe'); row.classList.toggle('gone',v==='no'); var c=CHIP[v||'']||CHIP['']; chip.className='chip '+c[0]; chip.textContent=c[1]; if(window._avPage) window._avPage(); }
+    row._apply=function(d){ setV(d.verdict||''); };
+    function save(v){
+      setV(v);
+      if(!db){ saved.textContent='저장 기능이 이 화면에서 꺼져 있어요.'; return; }
+      saved.textContent='저장 중…';
+      db.collection('avoidCheck').doc(hid).set({id:hid,ex:row.querySelector('.ex').textContent,verdict:v,updatedAt:new Date().toISOString()})
+        .then(function(){ saved.textContent=''; },function(){ saved.textContent='저장하지 못했어요.'; });
+    }
+    yes.onclick=function(){ save(row.dataset.v==='yes'?'':'yes'); };
+    no.onclick=function(){ save(row.dataset.v==='no'?'':'no'); };
+    maybe.onclick=function(){ save(row.dataset.v==='maybe'?'':'maybe'); };
+  });
+
+  /* ---------- 실전 첨삭 쪽 나누기 (3열 × 2줄 = 6개씩) ---------- */
+  (function(){
+    var box=$('triesBeauty'), nav=$('triesPager'); if(!box) return;
+    var rows=[].slice.call(box.querySelectorAll('.try')), per=6, pages=Math.ceil(rows.length/per);
+    function show(n){
+      rows.forEach(function(r,i){ r.classList.toggle('pg-off', Math.floor(i/per)!==n); r.classList.toggle('row-first', i%3===0); });
+      if(pages<2){ nav.innerHTML=''; return; }
+      var h='<button type="button" data-p="'+(n-1)+'" aria-label="이전 쪽"'+(n===0?' disabled':'')+'>←</button>';
+      for(var k=0;k<pages;k++) h+='<button type="button" data-p="'+k+'"'+(k===n?' aria-current="page"':'')+'>'+(k+1)+'</button>';
+      h+='<button type="button" data-p="'+(n+1)+'" aria-label="다음 쪽"'+(n===pages-1?' disabled':'')+'>→</button>';
+      nav.innerHTML=h;
+    }
+    nav.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b||b.disabled) return; show(+b.dataset.p); $('practice').scrollIntoView({block:'start'}); });
+    show(0);
+  })();
+
+  /* ---------- 피할 표현 쪽 나누기 (10개씩, 괜찮아요는 목록에서 뺌) ---------- */
+  (function(){
+    var list=$('avoidList'), all=[].slice.call(list.querySelectorAll('.av')), per=10, cur=0, nav=$('avoidPager'), tg=$('goneToggle');
+    function show(n){
+      var open=list.classList.contains('show-gone');
+      var rows=all.filter(function(r){ return open||!r.classList.contains('gone'); });
+      var pages=Math.max(1,Math.ceil(rows.length/per)); if(n>=pages) n=pages-1; if(n<0) n=0; cur=n;
+      all.forEach(function(r){ r.classList.add('pg-off'); });
+      rows.forEach(function(r,i){ r.classList.toggle('pg-off', Math.floor(i/per)!==n); });
+      var g=all.length-all.filter(function(r){return !r.classList.contains('gone');}).length;
+      tg.hidden=!g; tg.textContent=open?'괜찮아요로 뺀 표현 접기':'괜찮아요로 뺀 표현 '+g+'개 보기';
+      if(pages<2){ nav.innerHTML=''; return; }
+      var h='<button type="button" data-p="'+(n-1)+'" aria-label="이전 쪽"'+(n===0?' disabled':'')+'>←</button>';
+      for(var k=0;k<pages;k++) h+='<button type="button" data-p="'+k+'"'+(k===n?' aria-current="page"':'')+'>'+(k+1)+'</button>';
+      h+='<button type="button" data-p="'+(n+1)+'" aria-label="다음 쪽"'+(n===pages-1?' disabled':'')+'>→</button>';
+      nav.innerHTML=h;
+    }
+    nav.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b||b.disabled) return; show(+b.dataset.p); $('avoid').scrollIntoView({block:'start'}); });
+    tg.onclick=function(){ list.classList.toggle('show-gone'); show(0); };
+    window._avPage=function(){ show(cur); };
+    show(0);
+  })();
+
+
+  /* ---------- ① ③ 넣기 ---------- */
+  var CAT='beauty', CATN={beauty:'뷰티',fashion:'패션',general:'마케팅 범용',common:'공통'};
+  try{ var sv=localStorage.getItem('cs-cat'); if(sv==='beauty'||sv==='fashion'||sv==='general') CAT=sv; }catch(e){}
+  function applyCat(){
+    document.querySelectorAll('.cats button').forEach(function(b){ b.setAttribute('aria-selected', b.dataset.cat===CAT); });
+    document.querySelectorAll('main [data-cat]').forEach(function(el){ if(el.closest('.cats')) return; el.classList.toggle('off', el.dataset.cat!==CAT); });
+    if(libCat!==CAT){ libCat=CAT; pg.ours=0; pg.refs=0; }
+    showLib();
+    $('findRefs').textContent=CATN[CAT]+' 좋은 문장 찾기';
+    $('gCat').value=CAT;
+    $('newRound').textContent=CATN[CAT]+' 새 카피 받기';
+  }
+  document.querySelectorAll('.cats button').forEach(function(b){ b.onclick=function(){ CAT=b.dataset.cat; try{localStorage.setItem('cs-cat',CAT)}catch(e){} applyCat(); }; });
+  addEventListener('resize',applyCat);
+  var libCat=null, pg={ours:0,refs:0}, goodDocs=[], critDocs=[];
+  function paginate(listId,pagerId,key,n){
+    var list=$(listId), vis=[].slice.call(list.querySelectorAll('.ref')).filter(function(r){return !r.classList.contains('off')&&!r.classList.contains('gone')});
+    var per=6, pages=Math.max(1,Math.ceil(vis.length/per)); if(n>pages-1) n=pages-1; if(n<0) n=0; pg[key]=n;
+    var cols=innerWidth<=520?1:innerWidth<=760?2:3;
+    list.querySelectorAll('.ref').forEach(function(r){ r.classList.remove('pg-off'); });
+    vis.forEach(function(r,i){ r.classList.toggle('pg-off', Math.floor(i/per)!==n); r.classList.toggle('lib-first', (i%per)%cols===0); });
+    var nav=$(pagerId);
+    if(pages<2){ nav.innerHTML=''; return vis.length; }
+    var h='<button type="button" data-p="'+(n-1)+'" aria-label="이전 쪽"'+(n===0?' disabled':'')+'>←</button>';
+    for(var k=0;k<pages;k++) h+='<button type="button" data-p="'+k+'"'+(k===n?' aria-current="page"':'')+'>'+(k+1)+'</button>';
+    h+='<button type="button" data-p="'+(n+1)+'" aria-label="다음 쪽"'+(n===pages-1?' disabled':'')+'>→</button>';
+    nav.innerHTML=h; return vis.length;
+  }
+  function showLib(){
+    var c=paginate('libOurs','oursPager','ours',pg.ours);
+    $('oursEmpty').hidden=c>0;
+    paginate('libList','libPager','refs',pg.refs);
+  }
+  [['oursPager','libOurs','ours'],['libPager','libList','refs']].forEach(function(x){
+    $(x[0]).addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b||b.disabled) return; paginate(x[1],x[0],x[2],+b.dataset.p); $(x[1]).scrollIntoView({block:'start'}); });
+  });
+  function cardCat(id){ var c=document.getElementById(id), p=c&&c.closest('[data-cat]'); return p?p.dataset.cat:'beauty'; }
+  function renderOurs(){
+    var h='';
+    critDocs.forEach(function(d){
+      if(d.libHidden) return;
+      var rev=(d.revision||'').trim();
+      if(d.verdict!=='good'&&!rev) return;
+      var cat=d.cat||cardCat(d._id), r='라운드 '+String(d.round||1).padStart(2,'0');
+      h+='<div class="ref ours" data-cat="'+esc(cat)+'"><div class="where">'+(rev?'윤아님 첨삭':'좋다')+' · '+r+'</div>'+
+        '<q>'+esc(rev||d.copy)+'</q>'+(rev?'<div class="orig">원문 <s>'+esc(d.copy)+'</s></div>':'')+
+        (d.reason?'<div class="why">'+esc(d.reason)+'</div>':'')+
+        '<button type="button" class="del" data-kind="crit" data-id="'+esc(d._id)+'">삭제</button></div>';
+    });
+    goodDocs.forEach(function(d){
+      h+='<div class="ref ours mine" data-cat="'+esc(d.cat||'general')+'"><div class="where">직접 넣음</div><q>'+esc(d.copy)+'</q>'+
+        (d.who?'<div class="who">'+esc(d.who)+'</div>':'')+(d.why?'<div class="why">'+esc(d.why)+'</div>':'')+
+        '<button type="button" class="del" data-kind="good" data-id="'+esc(d._id)+'">삭제</button></div>';
+    });
+    $('libOurs').innerHTML=h;
+    applyCat();
+  }
+  $('library').addEventListener('click',function(e){
+    var b=e.target.closest('.del'); if(!b) return;
+    if(!b.classList.contains('arm')){ b.classList.add('arm'); b.textContent='한 번 더 누르면 삭제'; setTimeout(function(){ if(b.isConnected){ b.classList.remove('arm'); b.textContent='삭제'; } },3000); return; }
+    if(!db){ b.textContent='저장 기능이 꺼져 있어 지울 수 없어요'; return; }
+    var k=b.dataset.kind, id=b.dataset.id, op;
+    if(k==='good') op=db.collection('good').doc(id).delete();
+    else if(k==='crit') op=db.collection('critique').doc(id).update({libHidden:true});
+    else op=db.collection('refHidden').doc(id).set({id:id,at:new Date().toISOString()});
+    b.disabled=true; b.textContent='지우는 중…';
+    op.then(function(){},function(){ b.disabled=false; b.classList.remove('arm'); b.textContent='지우지 못했어요'; });
+  });
+  function renderAvoid(docs){
+    var el=$('avoidMine'); el.hidden=!docs.length;
+    el.innerHTML=docs.map(function(d){ return '<div class="av" data-comment-target><span class="id">윤아</span><span class="ex" style="grid-column:2;grid-row:1">'+esc(d.ex)+'</span><span class="chip mine">윤아님 추가 · '+esc(CATN[d.cat]||'공통')+'</span>'+
+      (d.why?'<span class="why">'+esc(d.why)+'</span>':'')+'</div>'; }).join('');
+  }
+  function adder(btnId,noteId,fields,coll,check){
+    $(btnId).onclick=function(){
+      var note=$(noteId), data={};
+      fields.forEach(function(f){ data[f[0]]=$(f[1]).value.trim(); });
+      if(!check(data)){ note.textContent='첫 칸은 채워 주세요.'; return; }
+      if(!db){ note.textContent='저장 기능이 이 화면에서 꺼져 있어요. 코멘트로 남겨 주세요.'; return; }
+      data.addedAt=new Date().toISOString(); data.round=ROUND;
+      $(btnId).disabled=true; note.textContent='넣는 중…';
+      db.collection(coll).add(data).then(function(){
+        fields.forEach(function(f){ if(f[0]!=='cat') $(f[1]).value=''; }); note.textContent='넣었어요. 실제 페이지에서는 반영할 때 클로드가 학습 노트로 옮겨요.';
+      },function(){ note.textContent='넣지 못했어요. 코멘트로 남겨 주세요.'; }).then(function(){ $(btnId).disabled=false; });
+    };
+  }
+  adder('gAdd','gNote',[['cat','gCat'],['copy','gCopy'],['who','gWho'],['why','gWhy']],'good',function(d){return d.copy;});
+  adder('aAdd','aNote',[['cat','aCat'],['ex','aEx'],['why','aWhy']],'avoid',function(d){return d.ex;});
+
+  applyCat();
+  /* ---------- 연결 ---------- */
+  var use=(window.claude&&window.claude.use)?window.claude.use.bind(window.claude):function(){return Promise.resolve(null)};
+  use('comments').then(function(c){ comments=c; },function(){});
+  use('db').then(function(d){
+    db=d; if(!db) return;
+    db.collection('critique').onSnapshot(function(s){
+      s.docs.forEach(function(doc){ var c=document.getElementById(doc.id); if(c&&c._apply) c._apply(doc.data()||{}); });
+      critDocs=s.docs.map(function(x){ return Object.assign({_id:x.id},x.data()||{}); }); renderOurs();
+    },function(){});
+    db.collection('good').orderBy('addedAt').onSnapshot(function(s){ goodDocs=s.docs.map(function(x){ return Object.assign({_id:x.id},x.data()||{}); }); renderOurs(); },function(){});
+    db.collection('refHidden').onSnapshot(function(s){
+      var gone={}; s.docs.forEach(function(x){ gone[x.id]=1; });
+      document.querySelectorAll('#libList .ref[data-rid]').forEach(function(r){ r.classList.toggle('gone', !!gone[r.dataset.rid]); });
+      applyCat();
+    },function(){});
+    db.collection('avoidCheck').onSnapshot(function(s){ s.docs.forEach(function(doc){ var r=document.getElementById('av-'+doc.id); if(r&&r._apply) r._apply(doc.data()||{}); }); },function(){});
+    db.collection('avoid').orderBy('addedAt').onSnapshot(function(s){ renderAvoid(s.docs.map(function(x){return x.data()})); },function(){});
+  },function(){});
+
+  /* ---------- 좋은 문장 찾기 ---------- */
+  $('findRefs').addEventListener('click',function(){
+    var b=$('findRefs'), note=$('frNote');
+    function fallback(){ fb.hidden=false; phrase.textContent='카피 스터디 '+CATN[CAT]+' 좋은 문장 찾아줘'; note.textContent='지금은 바로 보낼 수 없어요. 맨 위 안내 문장을 Claude Code에 말해 주세요.'; }
+    if(!comments){ fallback(); return; }
+    var canP=comments.canSendToClaude?comments.canSendToClaude():Promise.resolve('off');
+    b.disabled=true; note.textContent='보내는 중…';
+    Promise.all([canP,comments.anchorFor(b)]).then(function(r){
+      if(r[0]!=='available'){ b.disabled=false; fallback(); return; }
+      return comments.sendToClaude({anchor:r[1],text:'[좋은 문장 찾기] '+CATN[CAT]+' 업계의 실제 카피를 찾아 레퍼런스 칸에 추가해 주세요. 지운 레퍼런스(refHidden)는 페이지에서 빼고, 같은 결은 다시 찾지 마세요.'})
+        .then(function(){ b.disabled=false; note.textContent='데모 사본이라 실제로 보내지는 않았어요.'; });
+    }).catch(function(){ b.disabled=false; fallback(); });
+  });
+
+  /* ---------- 새 카피 받기 ---------- */
+  $('newRound').addEventListener('click',function(){
+    var b=$('newRound'), note=$('nrNote');
+    function fallback(){ fb.hidden=false; phrase.textContent='카피 스터디 '+CATN[CAT]+' 새 라운드 써줘'; note.textContent='지금은 바로 보낼 수 없어요. 맨 위 안내 문장을 Claude Code에 말해 주세요.'; }
+    if(!comments){ fallback(); return; }
+    var canP=comments.canSendToClaude?comments.canSendToClaude():Promise.resolve('off');
+    b.disabled=true; note.textContent='보내는 중…';
+    Promise.all([canP,comments.anchorFor(b)]).then(function(r){
+      if(r[0]!=='available'){ b.disabled=false; fallback(); return; }
+      return comments.sendToClaude({anchor:r[1],text:'[새 라운드] '+CATN[CAT]+' 연습 카피를 새로 써서 이 링크에 올려 주세요. 그 전에 지금까지의 판정·고쳐 쓰기·코멘트를 학습 노트에 반영해 주세요.'})
+        .then(function(){ b.disabled=false; note.textContent='데모 사본이라 실제로 보내지는 않았어요.'; });
+    }).catch(function(){ b.disabled=false; fallback(); });
+  });
+
+  /* ---------- 반영하기 ---------- */
+  btn.addEventListener('click',function(){
+    if(sent) return;
+    say(''); fb.hidden=true;
+    if(!comments){ fb.hidden=false; say('이 화면에서는 Claude에게 바로 보낼 수 없어요.'); return; }
+    var canP=comments.canSendToClaude?comments.canSendToClaude():Promise.resolve('off');
+    btn.disabled=true; say('보내는 중…');
+    Promise.all([canP,comments.anchorFor(btn)]).then(function(r){
+      if(r[0]!=='available'){
+        btn.disabled=false; fb.hidden=false;
+        say(r[0]==='writers_only'?'반영하기는 이 페이지 편집 권한이 있는 분만 쓸 수 있어요.':'');
+        return;
+      }
+      return comments.sendToClaude({anchor:r[1],text:'[반영하기] 첨삭(좋다/별로·고쳐 쓰기), 새로 넣은 좋은 카피·피할 표현, 코멘트를 전부 읽고 학습 노트를 고친 뒤 이 링크를 갱신해 주세요.'})
+        .then(function(){ btn.disabled=false; say('데모 사본이라 실제로 보내지는 않았어요.'); });
+    }).catch(function(e){
+      btn.disabled=false; fb.hidden=false;
+      var code=e&&e.code;
+      say(code==='rate_limited'?'조금 뒤에 다시 눌러 주세요.':(code==='consent_required'||code==='forbidden')?'코멘트 권한을 허용해야 보낼 수 있어요.':'보내지 못했어요.');
+    });
+  });
+
+  $('copyPhrase').addEventListener('click',function(){
+    var t=phrase.textContent;
+    try{ navigator.clipboard.writeText(t).then(function(){say('복사했어요.');},sel); }catch(e){ sel(); }
+    function sel(){ var r=document.createRange(); r.selectNodeContents(phrase); var s=getSelection(); s.removeAllRanges(); s.addRange(r); say('선택해 두었어요. ⌘C로 복사하세요.'); }
+  });
+})();
+</script>
+
+</body></html>
